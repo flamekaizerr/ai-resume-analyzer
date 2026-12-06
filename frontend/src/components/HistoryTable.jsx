@@ -10,46 +10,46 @@ const formatDate = (value) => {
 };
 
 const formatSkills = (skills) => {
-  if (!skills || skills.length === 0) return 'N/A';
+  if (!skills || skills.length === 0) return 'None';
   return skills.slice(0, 3).join(', ');
 };
 
 const HistoryTable = ({ items, loading, error }) => {
   return (
-    <div className="glass-panel history-panel">
+    <div className="panel">
       <div className="panel-header">
-        <div>
-          <h3>Analysis History</h3>
-          <p>Review your recent resume-to-job fits.</p>
-        </div>
+        <h3>Analysis History</h3>
+        <p>Recent resume-to-job comparisons.</p>
       </div>
 
       {loading && <div className="panel-state">Loading history...</div>}
       {!loading && error && <div className="panel-state error">{error}</div>}
       {!loading && !error && (!items || items.length === 0) && (
-        <div className="panel-state">No analyses yet. Run your first analysis to populate this list.</div>
+        <div className="panel-state">No analyses yet. Run an analysis to populate this table.</div>
       )}
 
       {!loading && !error && items && items.length > 0 && (
         <div className="table-wrapper">
-          <table className="history-table">
+          <table className="data-table">
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Similarity</th>
                 <th>Matched Skills</th>
                 <th>Missing Skills</th>
+                <th className="num">Match</th>
               </tr>
             </thead>
             <tbody>
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td data-label="Date">{formatDate(item.timestamp)}</td>
-                  <td data-label="Similarity">
+                  <td className="tabular-nums" style={{ whiteSpace: 'nowrap', color: 'var(--ink-secondary)' }}>
+                    {formatDate(item.timestamp)}
+                  </td>
+                  <td>{formatSkills(item.matched_skills)}</td>
+                  <td style={{ color: 'var(--ink-secondary)' }}>{formatSkills(item.missing_skills)}</td>
+                  <td className="num mono" style={{ fontWeight: 500 }}>
                     {Math.round((item.similarity_score || 0) * 100)}%
                   </td>
-                  <td data-label="Matched">{formatSkills(item.matched_skills)}</td>
-                  <td data-label="Missing">{formatSkills(item.missing_skills)}</td>
                 </tr>
               ))}
             </tbody>

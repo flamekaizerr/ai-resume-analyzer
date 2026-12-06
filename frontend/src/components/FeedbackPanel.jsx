@@ -1,18 +1,20 @@
 import React from 'react';
 
 const FeedbackPanel = ({ feedback }) => {
+  const items = feedback || [];
+
   return (
-    <div className="glass-panel">
-      <h3 style={{ marginBottom: '16px' }}>AI Improvement Suggestions</h3>
-      <ul className="feedback-list">
-        {feedback && feedback.length > 0 ? (
-          feedback.map((item, i) => (
-            <li key={i}>{item}</li>
-          ))
-        ) : (
-          <li>No feedback generated yet.</li>
-        )}
-      </ul>
+    <div className="panel">
+      <h3 className="panel-title">Improvement Suggestions</h3>
+      {items.length > 0 ? (
+        <ul className="line-list">
+          {items.map((item, i) => (
+            <li key={i} className="line-list-item">{item}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted-empty">No suggestions generated yet.</p>
+      )}
     </div>
   );
 };

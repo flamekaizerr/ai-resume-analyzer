@@ -7,20 +7,22 @@ body.theme-light {
   --radius-control: 6px;
   --transition-crisp: 150ms ease-out;
 
-  --bg-canvas: #FAF9F6;
+  --bg-canvas: #FBFBFA;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F2F1EC;
+  --bg-subtle: #F4F3F1;
 
-  --ink-primary: #1C1917;
-  --ink-secondary: #57534E;
-  --ink-muted: #78716C;
+  --ink-primary: #1F2328;
+  --ink-secondary: #57606A;
+  --ink-muted: #76808A;
 
-  --border-subtle: #E5E5E0;
-  --border-strong: #D1D0C8;
+  --border-subtle: rgba(31, 35, 40, 0.09);
+  --border-strong: rgba(31, 35, 40, 0.18);
 
-  --accent: #1C1917;
-  --accent-hover: #292524;
-  --accent-text: #FAF9F6;
+  --accent: #1D4ED8;
+  --accent-hover: #1E40AF;
+  --accent-soft: #EFF6FF;
+  --accent-ring: rgba(29, 78, 216, 0.25);
+  --accent-text: #FFFFFF;
 
   --status-pass: #166534;
   --status-pass-bg: #ECFDF3;
@@ -47,9 +49,11 @@ body.theme-dark {
   --border-subtle: #2B2B28;
   --border-strong: #3E3E39;
 
-  --accent: #F2F1EC;
-  --accent-hover: #E2E0D8;
-  --accent-text: #111110;
+  --accent: #3B82F6;
+  --accent-hover: #60A5FA;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-ring: rgba(59, 130, 246, 0.32);
+  --accent-text: #FFFFFF;
 
   --status-pass: #6EE7B7;
   --status-pass-bg: #14261D;
@@ -91,6 +95,17 @@ h4 {
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink-primary);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--transition-crisp);
+}
+
+a:hover {
+  color: var(--accent-hover);
 }
 
 .tabular-nums {
@@ -197,9 +212,9 @@ h4 {
 }
 
 .tab-btn.active {
-  color: var(--ink-primary);
+  color: var(--accent);
   font-weight: 600;
-  border-bottom-color: var(--ink-primary);
+  border-bottom-color: var(--accent);
 }
 
 .tab-btn:disabled {
@@ -214,6 +229,7 @@ h4 {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-panel);
   padding: 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .grid-layout {
@@ -236,6 +252,14 @@ h4 {
 
 .panel-header {
   margin-bottom: 20px;
+}
+
+.panel-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 16px;
 }
 
 .panel-header h2,
@@ -342,7 +366,20 @@ input[type="text"]::placeholder {
 textarea:focus,
 input[type="text"]:focus {
   outline: none;
-  border-color: var(--ink-primary);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+a:focus-visible,
+.theme-toggle:focus-visible,
+.tab-btn:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-ghost:focus-visible,
+.dropzone-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--accent-ring);
 }
 
 /* Dropzone */
@@ -362,8 +399,13 @@ input[type="text"]:focus {
 
 .dropzone:hover,
 .dropzone.drag-active {
-  background: var(--bg-subtle);
-  border-color: var(--ink-primary);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.dropzone:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .dropzone input[type="file"] {
@@ -436,7 +478,7 @@ input[type="text"]:focus {
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--transition-crisp), border-color var(--transition-crisp), color var(--transition-crisp);
+  transition: background-color var(--transition-crisp), border-color var(--transition-crisp), color var(--transition-crisp), transform var(--transition-crisp), box-shadow var(--transition-crisp);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -445,7 +487,7 @@ input[type="text"]:focus {
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: scale(0.99);
+  transform: scale(0.98);
 }
 
 .btn-primary:disabled {
@@ -596,11 +638,13 @@ input[type="text"]:focus {
 .progress-fill {
   height: 100%;
   border-radius: 3px;
+  background: var(--accent);
   transition: width 250ms ease-out;
 }
 
-.progress-fill.pass {
-  background: var(--status-pass);
+.progress-fill.pass,
+.progress-fill.neutral {
+  background: var(--accent);
 }
 
 .progress-fill.warn {
@@ -609,10 +653,6 @@ input[type="text"]:focus {
 
 .progress-fill.fail {
   background: var(--status-fail);
-}
-
-.progress-fill.neutral {
-  background: var(--ink-primary);
 }
 
 .score-caption {

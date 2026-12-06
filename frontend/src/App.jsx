@@ -13,7 +13,7 @@ const AgentPanel = lazy(() => import('./components/AgentPanel'));
 const AskPanel = lazy(() => import('./components/AskPanel'));
 
 const TabFallback = ({ label }) => (
-  <div className="glass-panel panel-state">{label}</div>
+  <div className="panel panel-state">{label}</div>
 );
 
 function App() {
@@ -28,8 +28,8 @@ function App() {
   const [insightsError, setInsightsError] = useState(null);
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('theme');
-    if (saved) return saved;
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    if (saved === 'light' || saved === 'dark') return saved;
+    return 'light';
   });
 
   useEffect(() => {
@@ -47,7 +47,7 @@ function App() {
       setStats(statsData);
     } catch (err) {
       console.error(err);
-      setInsightsError('Failed to load history and stats.');
+      setInsightsError('Could not load history and stats. Check that the backend is reachable and try again.');
     } finally {
       setInsightsLoading(false);
     }
@@ -96,30 +96,32 @@ function App() {
     <div className="app-container">
       <header className="header">
         <div className="header-top">
-          <div>
-            <h1>AI Resume Screener</h1>
-            <p>Job-Fit Analyzer & Skill Gap Detection</p>
+          <div className="header-brand">
+            <h1>Resume Screener</h1>
+            <span className="header-subtitle">Job-fit scoring and skill gap review</span>
           </div>
           <button
             type="button"
             className="theme-toggle"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label="Toggle dark mode"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
           </button>
         </div>
       </header>
 
-      <div className="tabs">
+      <nav className="tabs" aria-label="Primary sections">
         <button
+          type="button"
           className={`tab-btn ${activeTab === 'analyze' ? 'active' : ''}`}
           onClick={() => setActiveTab('analyze')}
         >
           New Analysis
         </button>
         <button
+          type="button"
           className={`tab-btn ${activeTab === 'result' ? 'active' : ''}`}
           onClick={() => setActiveTab('result')}
           disabled={!result}
@@ -127,23 +129,25 @@ function App() {
           Results & Agent
         </button>
         <button
+          type="button"
           className={`tab-btn ${activeTab === 'tracker' ? 'active' : ''}`}
           onClick={() => setActiveTab('tracker')}
         >
           History & Stats
         </button>
         <button
+          type="button"
           className={`tab-btn ${activeTab === 'ask' ? 'active' : ''}`}
           onClick={() => setActiveTab('ask')}
         >
           Ask Your Resume
         </button>
-      </div>
+      </nav>
 
       <main>
         {activeTab === 'analyze' && (
           <Suspense fallback={<TabFallback label="Loading analysis form..." />}>
-            <UploadPanel 
+            <UploadPanel
               onAnalysisComplete={handleAnalysisComplete}
               onRunAgent={handleRunAgentFromUpload}
               initialJd={enteredJdText}
@@ -155,12 +159,12 @@ function App() {
         {activeTab === 'result' && result && (
           <Suspense fallback={<TabFallback label="Loading results..." />}>
             <div>
-              <div className="grid-layout" style={{ marginBottom: '24px' }}>
+              <div className="results-top-grid">
                 <ScoreGauge score={result.similarity_score} />
                 <RadarChart scores={result.section_scores} />
               </div>
               <div className="grid-layout">
-                <SkillBadges 
+                <SkillBadges
                   matched={result.matched_skills}
                   missing={result.missing_skills}
                   transferable={result.transferable_skills}
@@ -168,8 +172,7 @@ function App() {
                 <FeedbackPanel feedback={result.feedback} />
               </div>
 
-              {/* LangGraph Agent Section */}
-              <AgentPanel 
+              <AgentPanel
                 resumeText={enteredResumeText}
                 resumeFile={enteredResumeFile}
                 jdText={enteredJdText}
@@ -189,7 +192,7 @@ function App() {
         )}
 
         {activeTab === 'ask' && (
-          <Suspense fallback={<TabFallback label="Loading..." />}>
+          <Suspense fallback={<TabFallback label="Loading document Q&A..." />}>
             <AskPanel initialResume={enteredResumeText} initialJd={enteredJdText} />
           </Suspense>
         )}

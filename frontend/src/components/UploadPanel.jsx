@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Upload, AlertCircle } from 'lucide-react';
 import { analyzeResume } from '../api';
 
@@ -8,6 +8,52 @@ const LOADING_STAGES = [
   '3/3 Computing section scores...'
 ];
 
+const SAMPLE_RESUME = `Jordan Patel
+Senior Full-Stack Software Engineer | San Francisco, CA
+
+SUMMARY
+Full-stack software engineer with 6 years of experience building Python/FastAPI backend services, TypeScript/React web applications, and PostgreSQL data pipelines for high-throughput SaaS products.
+
+EXPERIENCE
+Senior Software Engineer — Northstar Billing (2022 - Present)
+- Architected FastAPI and PostgreSQL invoice-processing services handling 1.8M daily webhook events at p99 latency under 85ms.
+- Built customer self-serve billing and usage analytics dashboards in React and TypeScript, reducing billing support tickets by 34%.
+- Implemented Redis caching and asynchronous background job queues, cutting primary database CPU utilization by 42%.
+- Led technical design reviews, mentored 4 engineers, and maintained CI/CD pipelines using Docker and GitHub Actions.
+
+Software Engineer — Harbor Logistics (2020 - 2022)
+- Developed Python and Node.js REST APIs integrated with AWS (S3, SQS, RDS) to automate multi-carrier shipment tracking.
+- Built real-time operational UI views in React and Next.js backed by automated pytest and Playwright suites (89% test coverage).
+- Partnered with product managers and designers to deliver multi-tenant RBAC and structured audit logging.
+
+EDUCATION
+B.S. in Computer Science — University of California, Davis
+
+SKILLS
+Python, FastAPI, TypeScript, JavaScript, React, Next.js, Node.js, PostgreSQL, SQL, Redis, Docker, AWS, GitHub Actions, REST APIs, pytest, CI/CD, Linux`;
+
+const SAMPLE_JD = `Backend / Full-Stack Software Engineer
+
+About the Role
+We are looking for a Backend / Full-Stack Software Engineer to design reliable APIs, data workflows, and responsive web interfaces for our core platform.
+
+Responsibilities
+- Build and maintain backend services in Python (FastAPI) and frontend features in TypeScript and React.
+- Design and optimize PostgreSQL schemas, queries, and Redis caching layers for low-latency performance.
+- Write comprehensive automated unit and integration tests using pytest and modern frontend testing tools.
+- Own services end-to-end from design through CI/CD deployment, observability, and incident response.
+- Collaborate with product, design, and engineering teammates and mentor junior developers.
+
+Requirements
+- 4+ years of production software engineering experience with Python (FastAPI or Django) and TypeScript/React.
+- Strong proficiency with PostgreSQL, relational data modeling, and SQL query optimization.
+- Hands-on experience with Docker, GitHub Actions CI/CD, and cloud infrastructure (AWS).
+- Solid understanding of REST API design, asynchronous task processing, and automated testing.
+- Bachelor's degree in Computer Science or equivalent practical experience.
+
+Nice to Have
+- Experience with Kubernetes, Terraform, or Apache Kafka.`;
+
 const UploadPanel = ({ onAnalysisComplete, onRunAgent, initialJd = '', initialResume = '' }) => {
   const [jdText, setJdText] = useState(initialJd);
   const [resumeText, setResumeText] = useState(initialResume);
@@ -16,6 +62,7 @@ const UploadPanel = ({ onAnalysisComplete, onRunAgent, initialJd = '', initialRe
   const [loading, setLoading] = useState(false);
   const [stageIndex, setStageIndex] = useState(0);
   const [error, setError] = useState(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (!loading) {
@@ -88,6 +135,16 @@ const UploadPanel = ({ onAnalysisComplete, onRunAgent, initialJd = '', initialRe
     }
   };
 
+  const handleLoadExample = () => {
+    setResumeText(SAMPLE_RESUME);
+    setJdText(SAMPLE_JD);
+    setFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    setError(null);
+  };
+
   const handleDrop = (e) => {
     e.preventDefault();
     setDragActive(false);
@@ -100,9 +157,19 @@ const UploadPanel = ({ onAnalysisComplete, onRunAgent, initialJd = '', initialRe
 
   return (
     <div className="panel">
-      <div className="panel-header">
-        <h2>New Analysis</h2>
-        <p>Upload a resume or paste its text alongside the target job description.</p>
+      <div className="panel-header panel-header-row">
+        <div>
+          <h2>New Analysis</h2>
+          <p>Upload a resume or paste its text alongside the target job description.</p>
+        </div>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={handleLoadExample}
+          disabled={loading}
+        >
+          Load example
+        </button>
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -122,6 +189,7 @@ const UploadPanel = ({ onAnalysisComplete, onRunAgent, initialJd = '', initialRe
                 onDrop={handleDrop}
               >
                 <input
+                  ref={fileInputRef}
                   id="resume-file-input"
                   type="file"
                   accept=".pdf,.txt,.md,.docx"
@@ -146,6 +214,9 @@ const UploadPanel = ({ onAnalysisComplete, onRunAgent, initialJd = '', initialRe
                       e.preventDefault();
                       e.stopPropagation();
                       setFile(null);
+                      if (fileInputRef.current) {
+                        fileInputRef.current.value = '';
+                      }
                     }}
                   >
                     Clear

@@ -149,7 +149,6 @@ const AgentPanel = ({ resumeText, resumeFile, jdText, defaultGaps = [] }) => {
                 href="https://aistudio.google.com/"
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: 'var(--ink-primary)', textDecoration: 'underline' }}
               >
                 aistudio.google.com
               </a>{' '}
